@@ -1,0 +1,296 @@
+{
+  "pages": [
+    {
+      "path": "pages/home/home",
+      "style": {
+        "navigationBarTitleText": "首页",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/strategy/strategy",
+      "style": {
+        "navigationBarTitleText": "策略广场",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/aiStrategy/aiStrategy",
+      "style": {
+        "navigationBarTitleText": "AI策略",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/aiStrategy/promptHistory",
+      "style": {
+        "navigationBarTitleText": "历史记录",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/strategy/detail",
+      "style": {
+        "navigationBarTitleText": "策略详情",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/strategy/ai-create",
+      "style": {
+        "navigationBarTitleText": "AI策略生成",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/myStrategy/myStrategy",
+      "style": {
+        "navigationBarTitleText": "我的策略",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/profile/profile",
+      "style": {
+        "navigationBarTitleText": "我的",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/home/notice",
+      "style": {
+        "navigationBarTitleText": "消息中心",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/home/exchange-register",
+      "style": {
+        "navigationBarTitleText": "交易所注册",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/home/webview",
+      "style": {
+        "navigationBarTitleText": "注册",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/home/market",
+      "style": {
+        "navigationBarTitleText": "全部行情",
+        "navigationBarBackgroundColor": "#ffffff",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/profile/account/login",
+      "style": {
+        "navigationBarTitleText": "登录",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/profile/account/settings",
+      "style": {
+        "navigationBarTitleText": "账号设置",
+        "navigationBarBackgroundColor": "#ffffff",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/profile/account/kyc",
+      "style": {
+        "navigationBarTitleText": "实名认证",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/profile/strategy/api-manage",
+      "style": {
+        "navigationBarTitleText": "API管理",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/profile/strategy/add-api",
+      "style": {
+        "navigationBarTitleText": "新增API",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/profile/strategy/risk-control",
+      "style": {
+        "navigationBarTitleText": "异常保护",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/profile/assets/bills",
+      "style": {
+        "navigationBarTitleText": "电子账单",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/profile/assets/profit-detail",
+      "style": {
+        "navigationBarTitleText": "收益明细",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/profile/assets/trade-records",
+      "style": {
+        "navigationBarTitleText": "交易记录",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/profile/assets/stoploss",
+      "style": {
+        "navigationBarTitleText": "止损记录",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/profile/assets/monthly-history",
+      "style": {
+        "navigationBarTitleText": "月度收益历史",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/profile/assets/recharge-history",
+      "style": {
+        "navigationBarTitleText": "充值与订阅历史",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/profile/assets/bill-detail",
+      "style": {
+        "navigationBarTitleText": "账单详情",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/profile/onboarding/guide",
+      "style": {
+        "navigationBarTitleText": "新手引导",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/profile/onboarding/tasks",
+      "style": {
+        "navigationBarTitleText": "新手任务",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/profile/vip/index",
+      "style": {
+        "navigationBarTitleText": "合作中心",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/profile/vip/apply-pro",
+      "style": {
+        "navigationBarTitleText": "申请成为交易员",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/profile/recharge/index",
+      "style": {
+        "navigationBarTitleText": "储值中心",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/profile/system/faq",
+      "style": {
+        "navigationBarTitleText": "帮助中心",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/profile/system/about",
+      "style": {
+        "navigationBarTitleText": "关于我们",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/service/message/list",
+      "style": {
+        "navigationBarTitleText": "消息中心",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/service/message/detail",
+      "style": {
+        "navigationBarTitleText": "消息详情",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/service/service/chat",
+      "style": {
+        "navigationBarTitleText": "客服对话",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/service/service/history",
+      "style": {
+        "navigationBarTitleText": "历史对话",
+        "navigationStyle": "custom"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "QuantPro",
+    "navigationBarBackgroundColor": "#ffffff",
+    "backgroundColor": "#f5f7fa"
+  },
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#1890ff",
+    "borderStyle": "white",
+    "backgroundColor": "#ffffff",
+    "list": [
+      {
+        "pagePath": "pages/home/home",
+        "text": "首页",
+        "iconPath": "static/tabs/home.png",
+        "selectedIconPath": "static/tabs/home_active.png"
+      },
+      {
+        "pagePath": "pages/strategy/strategy",
+        "text": "策略广场",
+        "iconPath": "static/tabs/strategy.png",
+        "selectedIconPath": "static/tabs/strategy_active.png"
+      },
+      {
+        "pagePath": "pages/myStrategy/myStrategy",
+        "text": "我的策略",
+        "iconPath": "static/tabs/mystrategy.png",
+        "selectedIconPath": "static/tabs/mystrategy_active.png"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的",
+        "iconPath": "static/tabs/profile.png",
+        "selectedIconPath": "static/tabs/profile_active.png"
+      }
+    ]
+  }
+}
