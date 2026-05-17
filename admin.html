@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuantPro 运营后台</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+/* ==================== 全局重置 ==================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --sidebar-bg: #0f1728;
+  --sidebar-hover: #1a2540;
+  --sidebar-active: #1890ff;
+  --sidebar-width: 220px;
+  --header-h: 56px;
+  --primary: #1890ff;
+  --primary-light: #e6f4ff;
+  --success: #52c41a;
+  --warning: #faad14;
+  --danger: #ff4d4f;
+  --text-primary: #1a1a2e;
+  --text-secondary: #666;
+  --text-muted: #999;
+  --border: #e8e8e8;
+  --bg-page: #f5f7fa;
+  --bg-card: #fff;
+  --radius: 8px;
+  --shadow: 0 2px 12px rgba(0,0,0,.08);
+}
+body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif; background: var(--bg-page); color: var(--text-primary); min-height: 100vh; display: flex; }
+
+/* ==================== 侧边栏 ==================== */
+.sidebar {
+  width: var(--sidebar-width); background: var(--sidebar-bg); min-height: 100vh;
+  position: fixed; left: 0; top: 0; bottom: 0; z-index: 100;
+  display: flex; flex-direction: column; overflow-y: auto;
+  transition: width .2s;
+}
+.sidebar-logo {
+  height: var(--header-h); display: flex; align-items: center; padding: 0 20px;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.sidebar-logo .logo-icon { font-size: 22px; margin-right: 10px; }
+.sidebar-logo .logo-text { color: #fff; font-size: 16px; font-weight: 700; letter-spacing: 1px; }
+.sidebar-logo .logo-badge { margin-left: auto; font-size: 10px; background: var(--primary); color: #fff; padding: 2px 6px; border-radius: 4px; }
+.sidebar-menu { flex: 1; padding: 8px 0; }
+.menu-group-title {
+  font-size: 11px; color: rgba(255,255,255,.35); text-transform: uppercase;
+  padding: 16px 20px 6px; letter-spacing: 1px;
+}
+.menu-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 20px; cursor: pointer; color: rgba(255,255,255,.65);
+  font-size: 14px; transition: all .15s; border-left: 3px solid transparent;
+  user-select: none;
+}
+.menu-item:hover { background: var(--sidebar-hover); color: #fff; }
+.menu-item.active { background: rgba(24,144,255,.15); color: #fff; border-left-color: var(--primary); }
+.menu-item .menu-icon { font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; }
+.menu-item .menu-badge {
+  margin-left: auto; min-width: 18px; height: 18px; font-size: 11px;
+  background: var(--danger); color: #fff; border-radius: 9px;
+  display: flex; align-items: center; justify-content: center; padding: 0 5px;
+}
+.sidebar-footer { padding: 16px 20px; border-top: 1px solid rgba(255,255,255,.06); }
+.admin-info { display: flex; align-items: center; gap: 10px; }
+.admin-avatar { width: 32px; height: 32px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 14px; }
+.admin-name { color: rgba(255,255,255,.8); font-size: 13px; }
+.admin-role { color: rgba(255,255,255,.4); font-size: 11px; }
+.btn-logout { margin-left: auto; color: rgba(255,255,255,.4); cursor: pointer; font-size: 18px; transition: color .15s; }
+.btn-logout:hover { color: var(--danger); }
+
+/* ==================== 主内容区 ==================== */
+.main-wrap { margin-left: var(--sidebar-width); flex: 1; min-height: 100vh; display: flex; flex-direction: column; }
+.topbar {
+  height: var(--header-h); background: var(--bg-card); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 24px; position: sticky; top: 0; z-index: 50;
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.topbar-breadcrumb { color: var(--text-secondary); font-size: 14px; display: flex; align-items: center; gap: 6px; }
+.topbar-breadcrumb .sep { color: var(--border); }
+.topbar-breadcrumb .current { color: var(--text-primary); font-weight: 600; }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+.topbar-icon { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-secondary); font-size: 18px; transition: background .15s; }
+.topbar-icon:hover { background: var(--bg-page); }
+.topbar-icon .badge-dot { position: relative; }
+.topbar-icon .badge-dot::after { content: ''; position: absolute; top: 0; right: 0; width: 8px; height: 8px; background: var(--danger); border-radius: 50%; border: 2px solid #fff; }
+.page-content { flex: 1; padding: 24px; }
+
+/* ==================== 通用卡片 ==================== */
+.card { background: var(--bg-card); border-radius: var(--radius); box-shadow: var(--shadow); }
+.card-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.card-title { font-size: 15px; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 8px; }
+.card-title .title-icon { font-size: 16px; }
+.card-body { padding: 20px; }
+
+/* ==================== 统计卡片 ==================== */
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+.stat-card {
+  background: var(--bg-card); border-radius: var(--radius); padding: 20px;
+  box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px;
+  border-top: 3px solid transparent; transition: transform .15s;
+}
+.stat-card:hover { transform: translateY(-2px); }
+.stat-card.blue  { border-top-color: #1890ff; }
+.stat-card.green { border-top-color: #52c41a; }
+.stat-card.orange{ border-top-color: #faad14; }
+.stat-card.red   { border-top-color: #ff4d4f; }
+.stat-header { display: flex; align-items: center; justify-content: space-between; }
+.stat-label { font-size: 13px; color: var(--text-secondary); }
+.stat-period { font-size: 11px; background: var(--bg-page); color: var(--text-muted); padding: 2px 8px; border-radius: 4px; cursor: pointer; }
+.stat-value { font-size: 28px; font-weight: 700; color: var(--text-primary); }
+.stat-trend { font-size: 12px; display: flex; align-items: center; gap: 4px; }
+.stat-trend.up { color: var(--success); }
+.stat-trend.down { color: var(--danger); }
+.stat-sub { font-size: 12px; color: var(--text-muted); }
+
+/* ==================== 按钮 ==================== */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px;
+  border-radius: 6px; font-size: 13px; cursor: pointer; border: 1px solid transparent;
+  transition: all .15s; user-select: none; font-weight: 500;
+}
+.btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.btn-primary:hover { background: #40a9ff; border-color: #40a9ff; }
+.btn-default { background: #fff; color: var(--text-primary); border-color: var(--border); }
+.btn-default:hover { border-color: var(--primary); color: var(--primary); }
+.btn-danger { background: #fff; color: var(--danger); border-color: var(--danger); }
+.btn-danger:hover { background: var(--danger); color: #fff; }
+.btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+.btn-sm { padding: 4px 10px; font-size: 12px; }
+.btn-xs { padding: 2px 8px; font-size: 11px; border-radius: 4px; }
+
+/* ==================== 表格 ==================== */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead tr { background: #fafafa; }
+th { padding: 11px 14px; text-align: left; font-weight: 600; color: var(--text-secondary); border-bottom: 1px solid var(--border); white-space: nowrap; }
+td { padding: 11px 14px; border-bottom: 1px solid #f5f5f5; color: var(--text-primary); vertical-align: middle; }
+tr:hover td { background: #fafbff; }
+tr:last-child td { border-bottom: none; }
+
+/* ==================== 标签/Badge ==================== */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;
+}
+.badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.badge-success { background: #f6ffed; color: #52c41a; }
+.badge-success::before { background: #52c41a; }
+.badge-danger  { background: #fff2f0; color: #ff4d4f; }
+.badge-danger::before  { background: #ff4d4f; }
+.badge-warning { background: #fffbe6; color: #faad14; }
+.badge-warning::before { background: #faad14; }
+.badge-info    { background: #e6f4ff; color: #1890ff; }
+.badge-info::before    { background: #1890ff; }
+.badge-default { background: #f5f5f5; color: #999; }
+.badge-default::before { background: #ccc; }
+
+/* ==================== 搜索工具栏 ==================== */
+.toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+.search-box { display: flex; align-items: center; gap: 0; }
+.search-input {
+  height: 34px; border: 1px solid var(--border); border-right: none;
+  border-radius: 6px 0 0 6px; padding: 0 12px; font-size: 13px; outline: none; width: 200px;
+  transition: border-color .15s;
+}
+.search-input:focus { border-color: var(--primary); }
+.search-btn { height: 34px; padding: 0 12px; background: var(--primary); color: #fff; border: none; border-radius: 0 6px 6px 0; cursor: pointer; font-size: 14px; }
+.select-filter {
+  height: 34px; border: 1px solid var(--border); border-radius: 6px;
+  padding: 0 10px; font-size: 13px; outline: none; background: #fff; cursor: pointer; color: var(--text-primary);
+}
+.select-filter:focus { border-color: var(--primary); }
+.toolbar-right { margin-left: auto; display: flex; gap: 8px; }
+
+/* ==================== 分页 ==================== */
+.pagination { display: flex; align-items: center; gap: 6px; justify-content: flex-end; margin-top: 16px; }
+.page-btn {
+  min-width: 30px; height: 30px; border: 1px solid var(--border); border-radius: 5px;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  font-size: 13px; color: var(--text-secondary); transition: all .15s; user-select: none;
+}
+.page-btn:hover { border-color: var(--primary); color: var(--primary); }
+.page-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.page-btn.disabled { opacity: .4; pointer-events: none; }
+.page-total { font-size: 13px; color: var(--text-muted); }
+
+/* ==================== 表单 ==================== */
+.form-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 0; }
+.form-item { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.form-label { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+.form-label .req { color: var(--danger); margin-left: 2px; }
+.form-input, .form-select, .form-textarea {
+  height: 36px; border: 1px solid var(--border); border-radius: 6px;
+  padding: 0 12px; font-size: 13px; outline: none; transition: border-color .15s;
+  background: #fff; color: var(--text-primary); width: 100%;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(24,144,255,.1); }
+.form-textarea { height: auto; padding: 8px 12px; resize: vertical; min-height: 80px; }
+.form-hint { font-size: 11px; color: var(--text-muted); }
+.form-footer { display: flex; gap: 10px; justify-content: flex-end; padding-top: 8px; border-top: 1px solid var(--border); margin-top: 8px; }
+
+/* ==================== 弹窗 ==================== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.45);
+  display: none; align-items: center; justify-content: center; z-index: 999;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: var(--bg-card); border-radius: 10px; box-shadow: 0 8px 40px rgba(0,0,0,.18);
+  width: 520px; max-width: 92vw; max-height: 90vh; overflow-y: auto;
+  animation: modalIn .2s ease;
+}
+@keyframes modalIn { from { opacity:0; transform: scale(.95) translateY(-10px); } to { opacity:1; transform: none; } }
+.modal-header { padding: 18px 22px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.modal-title { font-size: 16px; font-weight: 700; }
+.modal-close { font-size: 22px; cursor: pointer; color: var(--text-muted); line-height: 1; transition: color .15s; }
+.modal-close:hover { color: var(--danger); }
+.modal-body { padding: 20px 22px; }
+.modal-footer { padding: 14px 22px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+
+/* ==================== 开关 ==================== */
+.toggle { position: relative; display: inline-block; width: 38px; height: 20px; cursor: pointer; }
+.toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+.toggle-track { position: absolute; inset: 0; background: #ccc; border-radius: 20px; transition: .2s; }
+.toggle input:checked + .toggle-track { background: var(--primary); }
+.toggle-thumb { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; background: #fff; border-radius: 50%; transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+.toggle input:checked ~ .toggle-thumb { left: 20px; }
+
+/* ==================== 页面切换 ==================== */
+.page-section { display: none; }
+.page-section.active { display: block; }
+
+/* ==================== 图表容器 ==================== */
+.chart-wrap { position: relative; }
+.chart-tabs { display: flex; gap: 2px; margin-bottom: 16px; background: var(--bg-page); padding: 3px; border-radius: 6px; width: fit-content; }
+.chart-tab { padding: 5px 14px; border-radius: 5px; font-size: 13px; cursor: pointer; color: var(--text-secondary); transition: all .15s; }
+.chart-tab.active { background: #fff; color: var(--primary); font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+
+/* ==================== 配置面板 ==================== */
+.config-section { margin-bottom: 28px; }
+.config-section-title { font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 14px; padding-bottom: 8px; border-bottom: 2px solid var(--primary); display: inline-block; }
+.config-item { display: flex; align-items: center; padding: 14px 0; border-bottom: 1px solid #f5f5f5; gap: 16px; }
+.config-item:last-child { border-bottom: none; }
+.config-info { flex: 1; }
+.config-name { font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 3px; }
+.config-desc { font-size: 12px; color: var(--text-muted); }
+.config-action { flex-shrink: 0; }
+.config-input-inline { height: 32px; border: 1px solid var(--border); border-radius: 5px; padding: 0 10px; font-size: 13px; outline: none; width: 280px; }
+.config-input-inline:focus { border-color: var(--primary); }
+
+/* ==================== 通知/提示 ==================== */
+.alert { padding: 10px 14px; border-radius: 6px; font-size: 13px; margin-bottom: 16px; display: flex; align-items: flex-start; gap: 8px; }
+.alert-info { background: #e6f4ff; border: 1px solid #91caff; color: #0958d9; }
+.alert-warning { background: #fffbe6; border: 1px solid #ffe58f; color: #874d00; }
+
+/* ==================== 用户头像 ==================== */
+.user-cell { display: flex; align-items: center; gap: 10px; }
+.user-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #1890ff, #722ed1); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+.user-name { font-weight: 600; font-size: 13px; }
+.user-email { font-size: 11px; color: var(--text-muted); }
+
+/* ==================== 空状态 ==================== */
+.empty { text-align: center; padding: 40px 20px; color: var(--text-muted); }
+.empty-icon { font-size: 40px; margin-bottom: 10px; }
+.empty-text { font-size: 14px; }
+
+/* ==================== 响应式 ==================== */
+@media (max-width: 1200px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); }
+  .main-wrap { margin-left: 0; }
+  .stat-grid { grid-template-columns: 1fr 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== 侧边栏 ==================== -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-icon">📊</span>
+    <span class="logo-text">QuantPro</span>
+    <span class="logo-badge">ADMIN</span>
+  </div>
+  <nav class="sidebar-menu">
+    <div class="menu-group-title">数据总览</div>
+    <div class="menu-item active" onclick="showPage('dashboard',this)">
+      <span class="menu-icon">🏠</span> 主控台
+    </div>
+
+    <div class="menu-group-title">用户运营</div>
+    <div class="menu-item" onclick="showPage('users',this)">
+      <span class="menu-icon">👥</span> 用户管理
+      <span class="menu-badge">12</span>
+    </div>
+    <div class="menu-item" onclick="showPage('kyc',this)">
+      <span class="menu-icon">🪪</span> 实名审核
+      <span class="menu-badge">5</span>
+    </div>
+    <div class="menu-item" onclick="showPage('vip',this)">
+      <span class="menu-icon">👑</span> VIP管理
+    </div>
+
+    <div class="menu-group-title">交易管理</div>
+    <div class="menu-item" onclick="showPage('apikeys',this)">
+      <span class="menu-icon">🔑</span> API Key 管理
+    </div>
+    <div class="menu-item" onclick="showPage('strategies',this)">
+      <span class="menu-icon">📈</span> 策略管理
+    </div>
+    <div class="menu-item" onclick="showPage('orders',this)">
+      <span class="menu-icon">📋</span> 交易记录
+    </div>
+
+    <div class="menu-group-title">财务</div>
+    <div class="menu-item" onclick="showPage('recharge',this)">
+      <span class="menu-icon">💰</span> 充值记录
+    </div>
+    <div class="menu-item" onclick="showPage('withdraw',this)">
+      <span class="menu-icon">🏦</span> 提现管理
+    </div>
+
+    <div class="menu-group-title">内容运营</div>
+    <div class="menu-item" onclick="showPage('notice',this)">
+      <span class="menu-icon">📢</span> 公告管理
+    </div>
+    <div class="menu-item" onclick="showPage('faq',this)">
+      <span class="menu-icon">❓</span> FAQ 管理
+    </div>
+
+    <div class="menu-group-title">系统</div>
+    <div class="menu-item" onclick="showPage('sysconfig',this)">
+      <span class="menu-icon">⚙️</span> 系统配置
+    </div>
+    <div class="menu-item" onclick="showPage('admins',this)">
+      <span class="menu-icon">🛡️</span> 管理员账号
+    </div>
+    <div class="menu-item" onclick="showPage('logs',this)">
+      <span class="menu-icon">📝</span> 操作日志
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="admin-info">
+      <div class="admin-avatar">A</div>
+      <div>
+        <div class="admin-name">超级管理员</div>
+        <div class="admin-role">Super Admin</div>
+      </div>
+      <span class="btn-logout" onclick="alert('退出登录')">⏻</span>
+    </div>
+  </div>
+</aside>
+
+<!-- ==================== 主内容区 ==================== -->
+<div class="main-wrap">
+  <!-- 顶栏 -->
+  <header class="topbar">
+    <div class="topbar-breadcrumb">
+      <span>QuantPro 后台</span>
+      <span class="sep">/</span>
+      <span class="current" id="breadcrumb-title">主控台</span>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-icon badge-dot" title="通知">🔔</div>
+      <div class="topbar-icon" title="刷新" onclick="location.reload()">🔄</div>
+      <div class="topbar-icon" title="全屏" onclick="toggleFullscreen()">⛶</div>
+    </div>
+  </header>
+
+  <div class="page-content">
+
+    <!-- ============ Dashboard ============ -->
+    <div class="page-section active" id="page-dashboard">
+      <!-- 统计卡片 -->
+      <div class="stat-grid">
+        <div class="stat-card blue">
+          <div class="stat-header">
+            <span class="stat-label">注册用户</span>
+            <span class="stat-period">日</span>
+          </div>
+          <div class="stat-value">12,480</div>
+          <div class="stat-trend up">▲ 13.5% <span style="color:var(--text-muted)">较昨日</span></div>
+          <div class="stat-sub">总用户数：48,320</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-header">
+            <span class="stat-label">运行中策略</span>
+            <span class="stat-period">实时</span>
+          </div>
+          <div class="stat-value">3,901</div>
+          <div class="stat-trend up">▲ 8.2% <span style="color:var(--text-muted)">较昨日</span></div>
+          <div class="stat-sub">今日新增：126</div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-header">
+            <span class="stat-label">今日充值</span>
+            <span class="stat-period">日</span>
+          </div>
+          <div class="stat-value">¥82,150</div>
+          <div class="stat-trend up">▲ 31.0% <span style="color:var(--text-muted)">较昨日</span></div>
+          <div class="stat-sub">总充值：¥4,021,800</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-header">
+            <span class="stat-label">待审实名</span>
+            <span class="stat-period">实时</span>
+          </div>
+          <div class="stat-value">5</div>
+          <div class="stat-trend down">▼ 待处理</div>
+          <div class="stat-sub">今日通过：28</div>
+        </div>
+      </div>
+
+      <!-- 图表 + 快速入口 -->
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px;">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><span class="title-icon">📊</span>用户增长 & 充值趋势</span>
+            <div class="chart-tabs">
+              <div class="chart-tab active" onclick="switchChartTab(this,'week')">近7天</div>
+              <div class="chart-tab" onclick="switchChartTab(this,'month')">近30天</div>
+            </div>
+          </div>
+          <div class="card-body" style="height:260px;">
+            <canvas id="mainChart"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><span class="title-icon">⚡</span>快捷操作</span>
+          </div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+            <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="showPage('notice',null);openModal('modal-add-notice')">📢 发布公告</button>
+            <button class="btn btn-default" style="width:100%;justify-content:center;" onclick="showPage('sysconfig',null)">⚙️ 修改接口配置</button>
+            <button class="btn btn-default" style="width:100%;justify-content:center;" onclick="showPage('kyc',null)">🪪 处理实名审核 (5)</button>
+            <button class="btn btn-default" style="width:100%;justify-content:center;" onclick="showPage('withdraw',null)">🏦 处理提现申请</button>
+            <button class="btn btn-default" style="width:100%;justify-content:center;" onclick="showPage('users',null)">👥 查看新注册用户</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 最新用户 & 策略状态 -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><span class="title-icon">🆕</span>最新注册用户</span>
+            <button class="btn btn-default btn-sm" onclick="showPage('users',null)">查看全部</button>
+          </div>
+          <div class="card-body" style="padding:0;">
+            <table>
+              <thead><tr><th>用户</th><th>注册时间</th><th>状态</th></tr></thead>
+              <tbody>
+                <tr><td><div class="user-cell"><div class="user-avatar">李</div><div><div class="user-name">李志远</div><div class="user-email">li***@qq.com</div></div></div></td><td style="color:var(--text-muted);font-size:12px">2分钟前</td><td><span class="badge badge-success">正常</span></td></tr>
+                <tr><td><div class="user-cell"><div class="user-avatar" style="background:linear-gradient(135deg,#52c41a,#1890ff)">王</div><div><div class="user-name">王小明</div><div class="user-email">wa***@163.com</div></div></div></td><td style="color:var(--text-muted);font-size:12px">15分钟前</td><td><span class="badge badge-warning">待实名</span></td></tr>
+                <tr><td><div class="user-cell"><div class="user-avatar" style="background:linear-gradient(135deg,#faad14,#f5222d)">张</div><div><div class="user-name">张三丰</div><div class="user-email">zh***@gmail.com</div></div></div></td><td style="color:var(--text-muted);font-size:12px">1小时前</td><td><span class="badge badge-success">正常</span></td></tr>
+                <tr><td><div class="user-cell"><div class="user-avatar" style="background:linear-gradient(135deg,#722ed1,#eb2f96)">赵</div><div><div class="user-name">赵子龙</div><div class="user-email">zh***@hotmail.com</div></div></div></td><td style="color:var(--text-muted);font-size:12px">3小时前</td><td><span class="badge badge-danger">已封禁</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><span class="title-icon">🔥</span>热门策略 TOP 5</span>
+            <button class="btn btn-default btn-sm" onclick="showPage('strategies',null)">管理策略</button>
+          </div>
+          <div class="card-body" style="padding:0;">
+            <table>
+              <thead><tr><th>策略名称</th><th>跟随数</th><th>月收益</th><th>状态</th></tr></thead>
+              <tbody>
+                <tr><td>黄金趋势策略</td><td>1,280</td><td style="color:var(--success)">+5.6%</td><td><span class="badge badge-success">上架</span></td></tr>
+                <tr><td>BTC信号跟随</td><td>980</td><td style="color:var(--success)">+4.2%</td><td><span class="badge badge-success">上架</span></td></tr>
+                <tr><td>ETH网格策略</td><td>756</td><td style="color:var(--success)">+3.8%</td><td><span class="badge badge-success">上架</span></td></tr>
+                <tr><td>黄金网格策略</td><td>502</td><td style="color:var(--success)">+2.9%</td><td><span class="badge badge-warning">审核中</span></td></tr>
+                <tr><td>低风险套利</td><td>380</td><td style="color:var(--success)">+1.8%</td><td><span class="badge badge-success">上架</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 用户管理 ============ -->
+    <div class="page-section" id="page-users">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title"><span class="title-icon">👥</span>用户管理</span>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-add-user')">+ 新增用户</button>
+        </div>
+        <div class="card-body">
+          <div class="toolbar">
+            <div class="search-box">
+              <input class="search-input" placeholder="搜索用户ID/邮箱/昵称" id="user-search">
+              <button class="search-btn">🔍</button>
+            </div>
+            <select class="select-filter">
+              <option>全部状态</option>
+              <option>正常</option>
+              <option>已封禁</option>
+              <option>待实名</option>
+            </select>
+            <select class="select-filter">
+              <option>全部类型</option>
+              <option>免费用户</option>
+              <option>VIP</option>
+              <option>企业版</option>
+            </select>
+            <select class="select-filter">
+              <option>注册时间</option>
+              <option>今日</option>
+              <option>本周</option>
+              <option>本月</option>
+            </select>
+            <div class="toolbar-right">
+              <button class="btn btn-default btn-sm">📥 导出</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th><input type="checkbox"></th>
+                  <th>用户</th>
+                  <th>UID</th>
+                  <th>类型</th>
+                  <th>API数</th>
+                  <th>运行策略</th>
+                  <th>总资产(USDT)</th>
+                  <th>注册时间</th>
+                  <th>状态</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="user-table-body">
+                <tr><td><input type="checkbox"></td><td><div class="user-cell"><div class="user-avatar">李</div><div><div class="user-name">李志远</div><div class="user-email">li.zhiyuan@qq.com</div></div></div></td><td style="font-family:monospace;color:var(--text-muted)">10086001</td><td><span class="badge badge-info">VIP</span></td><td>3</td><td>2</td><td style="font-weight:600">¥128,560</td><td style="color:var(--text-muted);font-size:12px">2026-01-15</td><td><span class="badge badge-success">正常</span></td><td><button class="btn btn-default btn-xs" onclick="openModal('modal-user-detail')">详情</button> <button class="btn btn-danger btn-xs" onclick="confirmAction('确认封禁该用户？')">封禁</button></td></tr>
+                <tr><td><input type="checkbox"></td><td><div class="user-cell"><div class="user-avatar" style="background:linear-gradient(135deg,#52c41a,#1890ff)">王</div><div><div class="user-name">王小明</div><div class="user-email">wang.xm@163.com</div></div></div></td><td style="font-family:monospace;color:var(--text-muted)">10086002</td><td><span class="badge badge-default">免费</span></td><td>1</td><td>0</td><td style="font-weight:600">¥5,200</td><td style="color:var(--text-muted);font-size:12px">2026-02-20</td><td><span class="badge badge-warning">待实名</span></td><td><button class="btn btn-default btn-xs" onclick="openModal('modal-user-detail')">详情</button> <button class="btn btn-success btn-xs" onclick="confirmAction('为该用户手动通过实名？')">通过实名</button></td></tr>
+                <tr><td><input type="checkbox"></td><td><div class="user-cell"><div class="user-avatar" style="background:linear-gradient(135deg,#faad14,#f5222d)">张</div><div><div class="user-name">张三丰</div><div class="user-email">zhang3f@gmail.com</div></div></div></td><td style="font-family:monospace;color:var(--text-muted)">10086003</td><td><span class="badge badge-warning" style="background:#fff7e6;color:#d46b08">企业版</span></td><td>8</td><td>5</td><td style="font-weight:600">¥892,000</td><td style="color:var(--text-muted);font-size:12px">2025-11-03</td><td><span class="badge badge-success">正常</span></td><td><button class="btn btn-default btn-xs" onclick="openModal('modal-user-detail')">详情</button> <button class="btn btn-danger btn-xs" onclick="confirmAction('确认封禁该用户？')">封禁</button></td></tr>
+                <tr><td><input type="checkbox"></td><td><div class="user-cell"><div class="user-avatar" style="background:linear-gradient(135deg,#722ed1,#eb2f96)">赵</div><div><div class="user-name">赵子龙</div><div class="user-email">zhao.zl@hotmail.com</div></div></div></td><td style="font-family:monospace;color:var(--text-muted)">10086004</td><td><span class="badge badge-default">免费</span></td><td>0</td><td>0</td><td style="font-weight:600">¥0</td><td style="color:var(--text-muted);font-size:12px">2026-03-10</td><td><span class="badge badge-danger">已封禁</span></td><td><button class="btn btn-default btn-xs" onclick="openModal('modal-user-detail')">详情</button> <button class="btn btn-success btn-xs" onclick="confirmAction('确认解封该用户？')">解封</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <span class="page-total">共 12,480 条</span>
+            <div class="page-btn disabled">‹</div>
+            <div class="page-btn active">1</div>
+            <div class="page-btn">2</div>
+            <div class="page-btn">3</div>
+            <div class="page-btn">…</div>
+            <div class="page-btn">624</div>
+            <div class="page-btn">›</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 实名审核 ============ -->
+    <div class="page-section" id="page-kyc">
+      <div class="alert alert-warning">⚠️ 当前有 <strong>5</strong> 条待审核实名申请，请及时处理。</div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title"><span class="title-icon">🪪</span>实名认证审核</span>
+          <div style="display:flex;gap:8px;">
+            <select class="select-filter">
+              <option>全部状态</option>
+              <option>待审核</option>
+              <option>已通过</option>
+              <option>已拒绝</option>
+            </select>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>用户</th><th>真实姓名</th><th>证件类型</th><th>证件号</th><th>提交时间</th><th>状态</th><th>操作</th></tr></thead>
+              <tbody>
+                <tr><td><div class="user-cell"><div class="user-avatar">王</div><div><div class="user-name">王小明</div><div class="user-email">10086002</div></div></div></td><td>王小明</td><td>身份证</td><td>310***********1234</td><td style="color:var(--text-muted);font-size:12px">2026-03-23 10:20</td><td><span class="badge badge-warning">待审核</span></td><td><button class="btn btn-success btn-xs" onclick="confirmAction('确认通过实名认证？')">通过</button> <button class="btn btn-danger btn-xs" onclick="openModal('modal-kyc-reject')">拒绝</button> <button class="btn btn-default btn-xs" onclick="openModal('modal-kyc-detail')">查看证件</button></td></tr>
+                <tr><td><div class="user-cell"><div class="user-avatar" style="background:linear-gradient(135deg,#eb2f96,#faad14)">陈</div><div><div class="user-name">陈美丽</div><div class="user-email">10086008</div></div></div></td><td>陈美丽</td><td>护照</td><td>E***1234</td><td style="color:var(--text-muted);font-size:12px">2026-03-23 09:45</td><td><span class="badge badge-warning">待审核</span></td><td><button class="btn btn-success btn-xs" onclick="confirmAction('确认通过实名认证？')">通过</button> <button class="btn btn-danger btn-xs" onclick="openModal('modal-kyc-reject')">拒绝</button> <button class="btn btn-default btn-xs" onclick="openModal('modal-kyc-detail')">查看证件</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ VIP管理 ============ -->
+    <div class="page-section" id="page-vip">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title"><span class="title-icon">👑</span>VIP 会员管理</span>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-grant-vip')">+ 手动开通VIP</button>
+        </div>
+        <div class="card-body">
+          <div class="toolbar">
+            <div class="search-box"><input class="search-input" placeholder="搜索用户ID/邮箱"><button class="search-btn">🔍</button></div>
+            <select class="select-filter"><option>全部套餐</option><option>VIP</option><option>企业版</option></select>
+            <select class="select-filter"><option>全部状态</option><option>有效</option><option>已过期</option></select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>用户</th><th>套餐</th><th>开通方式</th><th>开通时间</th><th>到期时间</th><th>状态</th><th>操作</th></tr></thead>
+              <tbody>
+                <tr><td><div class="user-cell"><div class="user-avatar">李</div><div><div class="user-name">李志远</div><div class="user-email">10086001</div></div></div></td><td><span class="badge badge-info">VIP</span></td><td>购买</td><td style="font-size:12px;color:var(--text-muted)">2026-01-01</td><td style="font-size:12px">2026-12-31</td><td><span class="badge badge-success">有效</span></td><td><button class="btn btn-default btn-xs" onclick="openModal('modal-grant-vip')">续期</button> <button class="btn btn-danger btn-xs" onclick="confirmAction('确认撤销VIP权限？')">撤销</button></td></tr>
+                <tr><td><div class="user-cell"><div class="user-avatar" style="background:linear-gradient(135deg,#faad14,#f5222d)">张</div><div><div class="user-name">张三丰</div><div class="user-email">10086003</div></div></div></td><td><span class="badge badge-warning" style="background:#fff7e6;color:#d46b08">企业版</span></td><td>手动开通</td><td style="font-size:12px;color:var(--text-muted)">2025-11-01</td><td style="font-size:12px">2026-11-01</td><td><span class="badge badge-success">有效</span></td><td><button class="btn btn-default btn-xs" onclick="openModal('modal-grant-vip')">续期</button> <button class="btn btn-danger btn-xs" onclick="confirmAction('确认撤销VIP权限？')">撤销</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ API Key 管理 ============ -->
+    <div class="page-section" id="page-apikeys">
+      <div class="alert alert-info">ℹ️ API Key 的 secretKey 在后台不可查看明文，仅支持禁用/删除操作。</div>
+      <div class="alert alert-warning">⚠️ <strong>v1.1.0 变更：</strong>账户类型（现货/合约/统一账户）现由系统在 API Key 验证时自动从交易所接口检测填充，前端新增 API 流程已移除手动选择账户类型步骤。</div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title"><span class="title-icon">🔑</span>用户 API Key 管理</span>
+        </div>
+        <div class="card-body">
+          <div class="toolbar">
+            <div class="search-box"><input class="search-input" placeholder="搜索用户ID/ApiKey名称"><button class="search-btn">🔍</button></div>
+            <select class="select-filter"><option>全部交易所</option><option>OKX</option><option>Binance</option><option>Bybit</option><option>Gate.io</option></select>
+            <select class="select-filter"><option>全部状态</option><option>启用</option><option>禁用</option></select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>用户</th><th>API名称</th><th>交易所</th><th>账户类型</th><th>ApiKey(掩码)</th><th>运行策略数</th><th>创建时间</th><th>状态</th><th>操作</th></tr></thead>
+              <tbody>
+                <tr><td><div class="user-cell"><div class="user-avatar">李</div><div><div class="user-name">李志远</div><div class="user-email">10086001</div></div></div></td><td>OKX主账户</td><td>🟠 OKX</td><td>现货</td><td style="font-family:monospace;font-size:12px">okx_****_xyz</td><td>2</td><td style="font-size:12px;color:var(--text-muted)">2026-01-20</td><td><span class="badge badge-success">启用</span></td><td><label class="toggle"><input type="checkbox" checked onchange="toggleApiKey(this)"><div class="toggle-track"></div><div class="toggle-thumb"></div></label> <button class="btn btn-danger btn-xs" onclick="confirmAction('确认删除该ApiKey？此操作将同步停止关联策略！')">删除</button></td></tr>
+                <tr><td><div class="user-cell"><div class="user-avatar" style="background:linear-gradient(135deg,#faad14,#f5222d)">张</div><div><div class="user-name">张三丰</div><div class="user-email">10086003</div></div></div></td><td>Binance合约</td><td>🟡 Binance</td><td>合约</td><td style="font-family:monospace;font-size:12px">bnb_****_uvw</td><td>3</td><td style="font-size:12px;color:var(--text-muted)">2025-12-01</td><td><span class="badge badge-success">启用</span></td><td><label class="toggle"><input type="checkbox" checked onchange="toggleApiKey(this)"><div class="toggle-track"></div><div class="toggle-thumb"></div></label> <button class="btn btn-danger btn-xs" onclick="confirmAction('确认删除该ApiKey？')">删除</button></td></tr>
+                <tr><td><div class="user-cell"><div class="user-avatar" style="background:linear-gradient(135deg,#1890ff,#52c41a)">孙</div><div><div class="user-name">孙悟空</div><div class="user-email">10086009</div></div></div></td><td>Bybit测试</td><td>🔵 Bybit</td><td>统一账户</td><td style="font-family:monospace;font-size:12px">bbt_****_rst</td><td>0</td><td style="font-size:12px;color:var(--text-muted)">2026-03-01</td><td><span class="badge badge-default">禁用</span></td><td><label class="toggle"><input type="checkbox" onchange="toggleApiKey(this)"><div class="toggle-track"></div><div class="toggle-thumb"></div></label> <button class="btn btn-danger btn-xs" onclick="confirmAction('确认删除该ApiKey？')">删除</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination"><span class="page-total">共 8,231 条</span><div class="page-btn disabled">‹</div><div class="page-btn active">1</div><div class="page-btn">2</div><div class="page-btn">3</div><div class="page-btn">›</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 策略管理 ============ -->
+    <div class="page-section" id="page-strategies">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title"><span class="title-icon">📈</span>策略管理</span>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-add-strategy')">+ 新增策略</button>
+        </div>
+        <div class="card-body">
+          <div class="toolbar">
+            <div class="search-box"><input class="search-input" placeholder="搜索策略名称/ID"><button class="search-btn">🔍</button></div>
+            <select class="select-filter"><option>全部分类</option><option>趋势跟踪</option><option>网格交易</option><option>套利策略</option><option>AI策略</option></select>
+            <select class="select-filter"><option>全部状态</option><option>上架</option><option>下架</option><option>审核中</option></select>
+            <select class="select-filter"><option>风险等级</option><option>低风险</option><option>中风险</option><option>高风险</option></select>
+            <select class="select-filter"><option>适用账户</option><option>仅现货</option><option>仅合约</option><option>两者皆可</option></select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>策略名称</th><th>分类</th><th>策略方</th><th>适用账户</th><th>跟随数</th><th>月收益率</th><th>最大回撤</th><th>最低金额</th><th>支持交易所</th><th>状态</th><th>操作</th></tr></thead>
+              <tbody>
+                <tr><td style="font-weight:600">黄金趋势策略</td><td><span class="badge badge-info">趋势跟踪</span></td><td>系统策略</td><td><span class="badge badge-success">现货</span></td><td>1,280</td><td style="color:var(--success)">+5.6%</td><td style="color:var(--danger)">-8.2%</td><td>$1,000</td><td>OKX, Binance</td><td><span class="badge badge-success">上架</span></td><td><button class="btn btn-default btn-xs" onclick="openModal('modal-edit-strategy')">编辑</button> <button class="btn btn-danger btn-xs" onclick="confirmAction('确认下架该策略？')">下架</button></td></tr>
+                <tr><td style="font-weight:600">BTC信号跟随</td><td><span class="badge badge-info">信号跟随</span></td><td>系统策略</td><td><span class="badge badge-info">两者皆可</span></td><td>980</td><td style="color:var(--success)">+4.2%</td><td style="color:var(--danger)">-6.5%</td><td>$500</td><td>OKX, Binance, Bybit</td><td><span class="badge badge-success">上架</span></td><td><button class="btn btn-default btn-xs" onclick="openModal('modal-edit-strategy')">编辑</button> <button class="btn btn-danger btn-xs" onclick="confirmAction('确认下架该策略？')">下架</button></td></tr>
+                <tr><td style="font-weight:600">黄金网格策略</td><td><span class="badge badge-warning" style="background:#fff7e6;color:#d46b08">网格交易</span></td><td>用户提交</td><td><span class="badge badge-success">现货</span></td><td>502</td><td style="color:var(--success)">+2.9%</td><td style="color:var(--danger)">-5.1%</td><td>$2,000</td><td>OKX</td><td><span class="badge badge-warning">审核中</span></td><td><button class="btn btn-success btn-xs" onclick="confirmAction('确认通过并上架该策略？')">通过上架</button> <button class="btn btn-danger btn-xs" onclick="openModal('modal-kyc-reject')">拒绝</button></td></tr>
+                <tr><td style="font-weight:600">低风险套利</td><td><span class="badge badge-default">套利策略</span></td><td>系统策略</td><td><span class="badge badge-info">两者皆可</span></td><td>380</td><td style="color:var(--success)">+1.8%</td><td style="color:var(--danger)">-2.1%</td><td>$5,000</td><td>Binance, Bybit</td><td><span class="badge badge-default">已下架</span></td><td><button class="btn btn-default btn-xs" onclick="openModal('modal-edit-strategy')">编辑</button> <button class="btn btn-success btn-xs" onclick="confirmAction('确认上架该策略？')">上架</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 交易记录 ============ -->
+    <div class="page-section" id="page-orders">
+      <div class="card">
+        <div class="card-header"><span class="card-title"><span class="title-icon">📋</span>交易记录</span></div>
+        <div class="card-body">
+          <div class="toolbar">
+            <div class="search-box"><input class="search-input" placeholder="搜索用户ID/交易对"><button class="search-btn">🔍</button></div>
+            <select class="select-filter"><option>全部交易所</option><option>OKX</option><option>Binance</option><option>Bybit</option></select>
+            <select class="select-filter"><option>买/卖方向</option><option>买入</option><option>卖出</option></select>
+            <select class="select-filter"><option>全部状态</option><option>已成交</option><option>部分成交</option><option>已撤销</option></select>
+            <div class="toolbar-right"><button class="btn btn-default btn-sm">📥 导出</button></div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>用户</th><th>交易对</th><th>方向</th><th>价格</th><th>数量</th><th>成交额</th><th>交易所</th><th>策略</th><th>时间</th><th>状态</th></tr></thead>
+              <tbody>
+                <tr><td><div class="user-cell"><div class="user-avatar">李</div><span>10086001</span></div></td><td style="font-weight:600">BTC/USDT</td><td><span class="badge badge-success">买入</span></td><td>65,000</td><td>0.1</td><td>$6,500</td><td>OKX</td><td>黄金趋势</td><td style="font-size:12px;color:var(--text-muted)">2026-03-23 10:00</td><td><span class="badge badge-success">已成交</span></td></tr>
+                <tr><td><div class="user-cell"><div class="user-avatar" style="background:linear-gradient(135deg,#faad14,#f5222d)">张</div><span>10086003</span></div></td><td style="font-weight:600">ETH/USDT</td><td><span class="badge badge-danger">卖出</span></td><td>3,200</td><td>2.5</td><td>$8,000</td><td>Binance</td><td>ETH网格</td><td style="font-size:12px;color:var(--text-muted)">2026-03-23 09:30</td><td><span class="badge badge-success">已成交</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination"><span class="page-total">共 45,280 条</span><div class="page-btn disabled">‹</div><div class="page-btn active">1</div><div class="page-btn">2</div><div class="page-btn">3</div><div class="page-btn">›</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 充值记录 ============ -->
+    <div class="page-section" id="page-recharge">
+      <div class="card">
+        <div class="card-header"><span class="card-title"><span class="title-icon">💰</span>充值记录</span></div>
+        <div class="card-body">
+          <div class="toolbar">
+            <div class="search-box"><input class="search-input" placeholder="搜索用户ID/订单号"><button class="search-btn">🔍</button></div>
+            <select class="select-filter"><option>全部套餐</option><option>VIP月卡</option><option>VIP季卡</option><option>VIP年卡</option><option>企业版</option></select>
+            <select class="select-filter"><option>全部状态</option><option>已支付</option><option>待支付</option><option>已退款</option></select>
+            <div class="toolbar-right"><button class="btn btn-default btn-sm">📥 导出</button></div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>订单号</th><th>用户</th><th>套餐</th><th>金额</th><th>支付方式</th><th>支付时间</th><th>状态</th><th>操作</th></tr></thead>
+              <tbody>
+                <tr><td style="font-family:monospace;font-size:12px">ORD20260323001</td><td><div class="user-cell"><div class="user-avatar">李</div><span>10086001</span></div></td><td>VIP年卡</td><td style="font-weight:600;color:var(--success)">¥1,980</td><td>微信支付</td><td style="font-size:12px;color:var(--text-muted)">2026-01-01 09:00</td><td><span class="badge badge-success">已支付</span></td><td><button class="btn btn-default btn-xs">详情</button></td></tr>
+                <tr><td style="font-family:monospace;font-size:12px">ORD20260323002</td><td><div class="user-cell"><div class="user-avatar" style="background:linear-gradient(135deg,#faad14,#f5222d)">张</div><span>10086003</span></div></td><td>企业版</td><td style="font-weight:600;color:var(--success)">¥9,800</td><td>对公转账</td><td style="font-size:12px;color:var(--text-muted)">2025-11-01 14:30</td><td><span class="badge badge-success">已支付</span></td><td><button class="btn btn-default btn-xs">详情</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 提现管理 ============ -->
+    <div class="page-section" id="page-withdraw">
+      <div class="card">
+        <div class="card-header"><span class="card-title"><span class="title-icon">🏦</span>提现管理</span></div>
+        <div class="card-body">
+          <div class="alert alert-warning">⚠️ 当前有 <strong>3</strong> 条提现申请待审核处理。</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>用户</th><th>提现金额</th><th>收款地址</th><th>申请时间</th><th>状态</th><th>操作</th></tr></thead>
+              <tbody>
+                <tr><td><div class="user-cell"><div class="user-avatar">周</div><div><div class="user-name">周杰伦</div><div class="user-email">10086005</div></div></div></td><td style="font-weight:600">$500 USDT</td><td style="font-family:monospace;font-size:11px">TRX...abc123</td><td style="font-size:12px;color:var(--text-muted)">2026-03-23 08:00</td><td><span class="badge badge-warning">待审核</span></td><td><button class="btn btn-success btn-xs" onclick="confirmAction('确认通过该提现申请？')">通过</button> <button class="btn btn-danger btn-xs" onclick="openModal('modal-kyc-reject')">拒绝</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 公告管理 ============ -->
+    <div class="page-section" id="page-notice">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title"><span class="title-icon">📢</span>公告管理</span>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-add-notice')">+ 发布公告</button>
+        </div>
+        <div class="card-body">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>标题</th><th>类型</th><th>发布时间</th><th>置顶</th><th>状态</th><th>操作</th></tr></thead>
+              <tbody>
+                <tr><td style="font-weight:600">QuantPro v2.0 功能上线公告</td><td><span class="badge badge-info">系统公告</span></td><td style="font-size:12px;color:var(--text-muted)">2026-03-20 10:00</td><td>✅</td><td><span class="badge badge-success">已发布</span></td><td><button class="btn btn-default btn-xs" onclick="openModal('modal-add-notice')">编辑</button> <button class="btn btn-danger btn-xs" onclick="confirmAction('确认下线该公告？')">下线</button></td></tr>
+                <tr><td style="font-weight:600">春节期间系统维护通知</td><td><span class="badge badge-warning">维护通知</span></td><td style="font-size:12px;color:var(--text-muted)">2026-01-15 09:00</td><td>❌</td><td><span class="badge badge-default">已下线</span></td><td><button class="btn btn-default btn-xs" onclick="openModal('modal-add-notice')">编辑</button> <button class="btn btn-success btn-xs" onclick="confirmAction('确认重新发布？')">发布</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ FAQ管理 ============ -->
+    <div class="page-section" id="page-faq">
+      <div class="alert alert-info">ℹ️ 前端帮助中心已改为右上角筛选浮层，分类字段对应下方「分类」列。后台新增/编辑 FAQ 时请确保分类填写准确，分类名称将直接展示在前端筛选选项中。</div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title"><span class="title-icon">❓</span>FAQ 管理</span>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-add-faq')">+ 新增FAQ</button>
+        </div>
+        <div class="card-body">
+          <div class="toolbar">
+            <div class="search-box"><input class="search-input" placeholder="搜索问题关键词"><button class="search-btn">🔍</button></div>
+            <select class="select-filter">
+              <option>全部分类</option>
+              <option>账号相关</option>
+              <option>接口相关</option>
+              <option>策略相关</option>
+              <option>充值提现</option>
+              <option>使用指南</option>
+              <option>安全问题</option>
+              <option>财务问题</option>
+            </select>
+            <select class="select-filter">
+              <option>全部状态</option>
+              <option>已发布</option>
+              <option>草稿</option>
+              <option>已下线</option>
+            </select>
+            <div class="toolbar-right">
+              <button class="btn btn-default btn-sm">📥 导出</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>问题</th><th>分类</th><th>排序</th><th>状态</th><th>更新时间</th><th>操作</th></tr></thead>
+              <tbody>
+                <tr><td>如何添加交易所API Key？</td><td><span class="badge badge-info">接口相关</span></td><td>1</td><td><span class="badge badge-success">已发布</span></td><td style="font-size:12px;color:var(--text-muted)">2026-03-24</td><td><button class="btn btn-default btn-xs" onclick="openModal('modal-add-faq')">编辑</button> <button class="btn btn-danger btn-xs" onclick="confirmAction('确认删除？')">删除</button></td></tr>
+                <tr><td>API Key 泄露了怎么办？</td><td><span class="badge badge-warning">安全问题</span></td><td>2</td><td><span class="badge badge-success">已发布</span></td><td style="font-size:12px;color:var(--text-muted)">2026-03-24</td><td><button class="btn btn-default btn-xs" onclick="openModal('modal-add-faq')">编辑</button> <button class="btn btn-danger btn-xs" onclick="confirmAction('确认删除？')">删除</button></td></tr>
+                <tr><td>策略亏损了能退款吗？</td><td><span class="badge badge-default">财务问题</span></td><td>3</td><td><span class="badge badge-default">草稿</span></td><td style="font-size:12px;color:var(--text-muted)">2026-03-20</td><td><button class="btn btn-default btn-xs" onclick="openModal('modal-add-faq')">编辑</button> <button class="btn btn-danger btn-xs" onclick="confirmAction('确认删除？')">删除</button></td></tr>
+                <tr><td>如何注册账号？</td><td><span class="badge badge-info" style="background:#f0f5ff;color:#2f54eb">账号相关</span></td><td>4</td><td><span class="badge badge-success">已发布</span></td><td style="font-size:12px;color:var(--text-muted)">2026-03-18</td><td><button class="btn btn-default btn-xs" onclick="openModal('modal-add-faq')">编辑</button> <button class="btn btn-danger btn-xs" onclick="confirmAction('确认删除？')">删除</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination"><span class="page-total">共 12 条</span><div class="page-btn disabled">‹</div><div class="page-btn active">1</div><div class="page-btn">›</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 系统配置 ============ -->
+    <div class="page-section" id="page-sysconfig">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="card">
+          <div class="card-header"><span class="card-title"><span class="title-icon">🌐</span>API 接口配置</span></div>
+          <div class="card-body">
+            <div class="config-section">
+              <div class="config-section-title">后端服务地址</div>
+              <div class="config-item">
+                <div class="config-info">
+                  <div class="config-name">生产环境 BaseURL</div>
+                  <div class="config-desc">前端 App 及小程序请求的正式接口地址</div>
+                </div>
+                <div class="config-action">
+                  <input class="config-input-inline" value="https://api.quantpro.com" id="cfg-prod-url">
+                </div>
+              </div>
+              <div class="config-item">
+                <div class="config-info">
+                  <div class="config-name">开发环境 BaseURL</div>
+                  <div class="config-desc">本地开发调试用地址</div>
+                </div>
+                <div class="config-action">
+                  <input class="config-input-inline" value="https://dev-api.quantpro.com" id="cfg-dev-url">
+                </div>
+              </div>
+              <div class="config-item">
+                <div class="config-info">
+                  <div class="config-name">请求超时时间</div>
+                  <div class="config-desc">单位：毫秒，建议 10000~30000</div>
+                </div>
+                <div class="config-action">
+                  <input class="config-input-inline" value="15000" style="width:120px" id="cfg-timeout">
+                </div>
+              </div>
+            </div>
+            <div class="config-section">
+              <div class="config-section-title">小程序域名白名单</div>
+              <div class="config-item" style="flex-direction:column;align-items:flex-start;gap:8px;">
+                <div class="config-desc">微信小程序合法域名（修改后需去微信开发者工具同步更新）</div>
+                <textarea class="form-textarea" style="width:100%;height:80px" id="cfg-wx-domains">https://api.quantpro.com
+https://dev-api.quantpro.com</textarea>
+              </div>
+            </div>
+            <div style="text-align:right"><button class="btn btn-primary" onclick="saveConfig()">💾 保存配置</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title"><span class="title-icon">🛡️</span>IP 白名单 / 访问控制</span></div>
+          <div class="card-body">
+            <div class="config-section">
+              <div class="config-section-title">后台管理访问 IP 白名单</div>
+              <div class="config-item" style="flex-direction:column;align-items:flex-start;gap:8px;">
+                <div class="config-desc">只有以下 IP 地址可以访问后台管理系统，每行一个，支持 CIDR 格式</div>
+                <textarea class="form-textarea" style="width:100%;height:100px" id="cfg-ip-whitelist">192.168.1.0/24
+10.0.0.1
+203.0.113.50</textarea>
+              </div>
+            </div>
+            <div class="config-section">
+              <div class="config-section-title">功能开关</div>
+              <div class="config-item">
+                <div class="config-info"><div class="config-name">新用户注册</div><div class="config-desc">关闭后禁止新用户注册</div></div>
+                <div class="config-action"><label class="toggle"><input type="checkbox" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label></div>
+              </div>
+              <div class="config-item">
+                <div class="config-info"><div class="config-name">邀请码注册限制</div><div class="config-desc">开启后注册必须填写邀请码</div></div>
+                <div class="config-action"><label class="toggle"><input type="checkbox"><div class="toggle-track"></div><div class="toggle-thumb"></div></label></div>
+              </div>
+              <div class="config-item">
+                <div class="config-info"><div class="config-name">实名认证强制</div><div class="config-desc">开启后必须实名才能跟单</div></div>
+                <div class="config-action"><label class="toggle"><input type="checkbox" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label></div>
+              </div>
+              <div class="config-item">
+                <div class="config-info"><div class="config-name">提现功能</div><div class="config-desc">关闭后暂停所有提现操作</div></div>
+                <div class="config-action"><label class="toggle"><input type="checkbox" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label></div>
+              </div>
+            </div>
+            <div style="text-align:right"><button class="btn btn-primary" onclick="saveConfig()">💾 保存配置</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIP价格配置 -->
+      <div class="card" style="margin-top:16px;">
+        <div class="card-header"><span class="card-title"><span class="title-icon">💎</span>套餐价格配置</span></div>
+        <div class="card-body">
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;">
+            <div class="form-item"><div class="form-label">VIP 月卡 (¥)</div><input class="form-input" value="198"></div>
+            <div class="form-item"><div class="form-label">VIP 季卡 (¥)</div><input class="form-input" value="498"></div>
+            <div class="form-item"><div class="form-label">VIP 年卡 (¥)</div><input class="form-input" value="1980"></div>
+            <div class="form-item"><div class="form-label">企业版 年卡 (¥)</div><input class="form-input" value="9800"></div>
+          </div>
+          <div style="text-align:right"><button class="btn btn-primary" onclick="saveConfig()">💾 保存价格</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 管理员账号 ============ -->
+    <div class="page-section" id="page-admins">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title"><span class="title-icon">🛡️</span>管理员账号</span>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-add-admin')">+ 新增管理员</button>
+        </div>
+        <div class="card-body">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>账号</th><th>角色</th><th>权限</th><th>最后登录</th><th>状态</th><th>操作</th></tr></thead>
+              <tbody>
+                <tr><td><div class="user-cell"><div class="user-avatar">A</div><div><div class="user-name">超级管理员</div><div class="user-email">admin@quantpro.com</div></div></div></td><td><span class="badge badge-danger">超级管理员</span></td><td>全部权限</td><td style="font-size:12px;color:var(--text-muted)">刚刚</td><td><span class="badge badge-success">正常</span></td><td><button class="btn btn-default btn-xs" onclick="openModal('modal-add-admin')">修改密码</button></td></tr>
+                <tr><td><div class="user-cell"><div class="user-avatar" style="background:linear-gradient(135deg,#52c41a,#1890ff)">O</div><div><div class="user-name">运营专员</div><div class="user-email">ops@quantpro.com</div></div></div></td><td><span class="badge badge-info">运营</span></td><td>用户管理、公告、FAQ、KYC审核</td><td style="font-size:12px;color:var(--text-muted)">1小时前</td><td><span class="badge badge-success">正常</span></td><td><button class="btn btn-default btn-xs" onclick="openModal('modal-add-admin')">编辑</button> <button class="btn btn-danger btn-xs" onclick="confirmAction('确认禁用该账号？')">禁用</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 操作日志 ============ -->
+    <div class="page-section" id="page-logs">
+      <div class="card">
+        <div class="card-header"><span class="card-title"><span class="title-icon">📝</span>操作日志</span></div>
+        <div class="card-body">
+          <div class="toolbar">
+            <div class="search-box"><input class="search-input" placeholder="搜索操作人/操作内容"><button class="search-btn">🔍</button></div>
+            <select class="select-filter"><option>全部操作</option><option>用户管理</option><option>KYC审核</option><option>系统配置</option><option>策略管理</option></select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>操作人</th><th>操作类型</th><th>操作内容</th><th>IP</th><th>时间</th><th>结果</th></tr></thead>
+              <tbody>
+                <tr><td>超级管理员</td><td><span class="badge badge-warning">系统配置</span></td><td>修改了生产环境 BaseURL</td><td style="font-family:monospace;font-size:12px">192.168.1.100</td><td style="font-size:12px;color:var(--text-muted)">2026-03-23 10:30</td><td><span class="badge badge-success">成功</span></td></tr>
+                <tr><td>运营专员</td><td><span class="badge badge-info">KYC审核</span></td><td>通过用户 10086002 实名认证</td><td style="font-family:monospace;font-size:12px">10.0.0.1</td><td style="font-size:12px;color:var(--text-muted)">2026-03-23 09:45</td><td><span class="badge badge-success">成功</span></td></tr>
+                <tr><td>超级管理员</td><td><span class="badge badge-danger">用户管理</span></td><td>封禁用户 10086004</td><td style="font-family:monospace;font-size:12px">192.168.1.100</td><td style="font-size:12px;color:var(--text-muted)">2026-03-23 09:00</td><td><span class="badge badge-success">成功</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination"><span class="page-total">共 1,280 条</span><div class="page-btn disabled">‹</div><div class="page-btn active">1</div><div class="page-btn">2</div><div class="page-btn">3</div><div class="page-btn">›</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /page-content -->
+</div><!-- /main-wrap -->
+
+<!-- ==================== 弹窗 ==================== -->
+
+<!-- 用户详情 -->
+<div class="modal-overlay" id="modal-user-detail">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">用户详情</span><span class="modal-close" onclick="closeModal('modal-user-detail')">×</span></div>
+    <div class="modal-body">
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;padding:16px;background:var(--bg-page);border-radius:8px;">
+        <div class="user-avatar" style="width:56px;height:56px;font-size:22px">李</div>
+        <div><div style="font-size:18px;font-weight:700">李志远</div><div style="color:var(--text-muted);font-size:13px;margin-top:2px">UID: 10086001</div><div style="margin-top:6px"><span class="badge badge-info">VIP</span> <span class="badge badge-success">已实名</span></div></div>
+      </div>
+      <div class="form-row">
+        <div class="form-item"><div class="form-label">注册邮箱</div><input class="form-input" value="li.zhiyuan@qq.com" readonly></div>
+        <div class="form-item"><div class="form-label">注册时间</div><input class="form-input" value="2026-01-15 09:30:00" readonly></div>
+        <div class="form-item"><div class="form-label">VIP到期</div><input class="form-input" value="2026-12-31" readonly></div>
+        <div class="form-item"><div class="form-label">总资产(USDT)</div><input class="form-input" value="$128,560" readonly></div>
+        <div class="form-item"><div class="form-label">API Key 数量</div><input class="form-input" value="3" readonly></div>
+        <div class="form-item"><div class="form-label">运行中策略</div><input class="form-input" value="2" readonly></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-danger" onclick="confirmAction('确认封禁？')">封禁账号</button><button class="btn btn-default" onclick="closeModal('modal-user-detail')">关闭</button></div>
+  </div>
+</div>
+
+<!-- 拒绝原因 -->
+<div class="modal-overlay" id="modal-kyc-reject">
+  <div class="modal" style="width:400px">
+    <div class="modal-header"><span class="modal-title">填写拒绝原因</span><span class="modal-close" onclick="closeModal('modal-kyc-reject')">×</span></div>
+    <div class="modal-body">
+      <div class="form-item"><div class="form-label">拒绝原因<span class="req">*</span></div><select class="form-select"><option>证件图片模糊</option><option>证件信息不匹配</option><option>证件已过期</option><option>其他原因</option></select></div>
+      <div class="form-item"><div class="form-label">补充说明</div><textarea class="form-textarea" placeholder="可选：补充说明将发送给用户"></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-danger" onclick="closeModal('modal-kyc-reject');alert('已拒绝')">确认拒绝</button><button class="btn btn-default" onclick="closeModal('modal-kyc-reject')">取消</button></div>
+  </div>
+</div>
+
+<!-- 发布公告 -->
+<div class="modal-overlay" id="modal-add-notice">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">发布公告</span><span class="modal-close" onclick="closeModal('modal-add-notice')">×</span></div>
+    <div class="modal-body">
+      <div class="form-item"><div class="form-label">公告标题<span class="req">*</span></div><input class="form-input" placeholder="请输入公告标题"></div>
+      <div class="form-row">
+        <div class="form-item"><div class="form-label">公告类型</div><select class="form-select"><option>系统公告</option><option>维护通知</option><option>活动公告</option><option>版本更新</option></select></div>
+        <div class="form-item"><div class="form-label">是否置顶</div><select class="form-select"><option>否</option><option>是</option></select></div>
+      </div>
+      <div class="form-item"><div class="form-label">公告内容<span class="req">*</span></div><textarea class="form-textarea" style="min-height:120px" placeholder="请输入公告内容，支持换行"></textarea></div>
+      <div class="form-row">
+        <div class="form-item"><div class="form-label">生效时间</div><input class="form-input" type="datetime-local"></div>
+        <div class="form-item"><div class="form-label">失效时间</div><input class="form-input" type="datetime-local"></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" onclick="closeModal('modal-add-notice');alert('公告已发布')">立即发布</button><button class="btn btn-default" onclick="closeModal('modal-add-notice')">取消</button></div>
+  </div>
+</div>
+
+<!-- 手动开通VIP -->
+<div class="modal-overlay" id="modal-grant-vip">
+  <div class="modal" style="width:420px">
+    <div class="modal-header"><span class="modal-title">手动开通 / 续期 VIP</span><span class="modal-close" onclick="closeModal('modal-grant-vip')">×</span></div>
+    <div class="modal-body">
+      <div class="form-item"><div class="form-label">用户UID或邮箱<span class="req">*</span></div><input class="form-input" placeholder="输入UID或邮箱搜索用户"></div>
+      <div class="form-row">
+        <div class="form-item"><div class="form-label">套餐类型<span class="req">*</span></div><select class="form-select"><option>VIP</option><option>企业版</option></select></div>
+        <div class="form-item"><div class="form-label">有效期<span class="req">*</span></div><select class="form-select"><option>1个月</option><option>3个月</option><option>12个月</option><option>永久</option></select></div>
+      </div>
+      <div class="form-item"><div class="form-label">备注</div><input class="form-input" placeholder="如：年度合作赠送"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" onclick="closeModal('modal-grant-vip');alert('VIP已开通')">确认开通</button><button class="btn btn-default" onclick="closeModal('modal-grant-vip')">取消</button></div>
+  </div>
+</div>
+
+<!-- 编辑策略 -->
+<div class="modal-overlay" id="modal-edit-strategy">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">编辑策略</span><span class="modal-close" onclick="closeModal('modal-edit-strategy')">×</span></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-item"><div class="form-label">策略名称<span class="req">*</span></div><input class="form-input" value="黄金趋势策略"></div>
+        <div class="form-item"><div class="form-label">分类</div><select class="form-select"><option selected>趋势跟踪</option><option>网格交易</option><option>套利策略</option></select></div>
+        <div class="form-item"><div class="form-label">风险等级</div><select class="form-select"><option>低风险</option><option selected>中风险</option><option>高风险</option></select></div>
+        <div class="form-item"><div class="form-label">最低金额($)</div><input class="form-input" value="1000"></div>
+        <div class="form-item"><div class="form-label">月收益率(%)</div><input class="form-input" value="5.6"></div>
+        <div class="form-item"><div class="form-label">最大回撤(%)</div><input class="form-input" value="8.2"></div>
+      </div>
+      <div class="form-item"><div class="form-label">支持交易所</div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:4px">
+          <label style="display:flex;align-items:center;gap:4px;font-size:13px"><input type="checkbox" checked> OKX</label>
+          <label style="display:flex;align-items:center;gap:4px;font-size:13px"><input type="checkbox" checked> Binance</label>
+          <label style="display:flex;align-items:center;gap:4px;font-size:13px"><input type="checkbox"> Bybit</label>
+          <label style="display:flex;align-items:center;gap:4px;font-size:13px"><input type="checkbox"> Gate.io</label>
+        </div>
+      </div>
+      <div class="form-item"><div class="form-label">策略描述</div><textarea class="form-textarea">跟随主流趋势，适合中线持仓，AI信号驱动自动执行。</textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" onclick="closeModal('modal-edit-strategy');alert('保存成功')">保存</button><button class="btn btn-default" onclick="closeModal('modal-edit-strategy')">取消</button></div>
+  </div>
+</div>
+
+<!-- 新增策略 -->
+<div class="modal-overlay" id="modal-add-strategy">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">新增策略</span><span class="modal-close" onclick="closeModal('modal-add-strategy')">×</span></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-item"><div class="form-label">策略名称<span class="req">*</span></div><input class="form-input" placeholder="请输入策略名称"></div>
+        <div class="form-item"><div class="form-label">分类<span class="req">*</span></div><select class="form-select"><option>趋势跟踪</option><option>网格交易</option><option>套利策略</option><option>AI策略</option></select></div>
+        <div class="form-item"><div class="form-label">风险等级<span class="req">*</span></div><select class="form-select"><option>低风险</option><option>中风险</option><option>高风险</option></select></div>
+        <div class="form-item"><div class="form-label">最低金额($)<span class="req">*</span></div><input class="form-input" placeholder="如：1000"></div>
+      </div>
+      <div class="form-item"><div class="form-label">策略描述<span class="req">*</span></div><textarea class="form-textarea" placeholder="请输入策略简介"></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" onclick="closeModal('modal-add-strategy');alert('策略已创建，待上架')">创建策略</button><button class="btn btn-default" onclick="closeModal('modal-add-strategy')">取消</button></div>
+  </div>
+</div>
+
+<!-- 新增管理员 -->
+<div class="modal-overlay" id="modal-add-admin">
+  <div class="modal" style="width:420px">
+    <div class="modal-header"><span class="modal-title">新增管理员</span><span class="modal-close" onclick="closeModal('modal-add-admin')">×</span></div>
+    <div class="modal-body">
+      <div class="form-item"><div class="form-label">邮箱<span class="req">*</span></div><input class="form-input" placeholder="管理员登录邮箱"></div>
+      <div class="form-item"><div class="form-label">初始密码<span class="req">*</span></div><input class="form-input" type="password" placeholder="至少8位，含大小写和数字"></div>
+      <div class="form-item"><div class="form-label">角色<span class="req">*</span></div>
+        <select class="form-select">
+          <option>运营（用户/公告/KYC/FAQ）</option>
+          <option>财务（充值/提现）</option>
+          <option>策略管理员（策略上下架）</option>
+          <option>超级管理员（全部权限）</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" onclick="closeModal('modal-add-admin');alert('管理员已创建')">创建</button><button class="btn btn-default" onclick="closeModal('modal-add-admin')">取消</button></div>
+  </div>
+</div>
+
+<!-- 新增FAQ -->
+<div class="modal-overlay" id="modal-add-faq">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">编辑 FAQ</span><span class="modal-close" onclick="closeModal('modal-add-faq')">×</span></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-item"><div class="form-label">分类<span class="req">*</span></div><select class="form-select"><option>使用指南</option><option>安全问题</option><option>财务问题</option><option>策略问题</option></select></div>
+        <div class="form-item"><div class="form-label">排序权重</div><input class="form-input" value="1" type="number"></div>
+      </div>
+      <div class="form-item"><div class="form-label">问题<span class="req">*</span></div><input class="form-input" placeholder="请输入问题"></div>
+      <div class="form-item"><div class="form-label">解答<span class="req">*</span></div><textarea class="form-textarea" style="min-height:120px" placeholder="请输入答案"></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" onclick="closeModal('modal-add-faq');alert('保存成功')">保存</button><button class="btn btn-default" onclick="closeModal('modal-add-faq')">取消</button></div>
+  </div>
+</div>
+
+<!-- 新增用户 -->
+<div class="modal-overlay" id="modal-add-user">
+  <div class="modal" style="width:420px">
+    <div class="modal-header"><span class="modal-title">新增用户</span><span class="modal-close" onclick="closeModal('modal-add-user')">×</span></div>
+    <div class="modal-body">
+      <div class="form-item"><div class="form-label">邮箱<span class="req">*</span></div><input class="form-input" placeholder="用户登录邮箱"></div>
+      <div class="form-item"><div class="form-label">初始密码<span class="req">*</span></div><input class="form-input" type="password" placeholder="至少8位"></div>
+      <div class="form-item"><div class="form-label">昵称</div><input class="form-input" placeholder="可选"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" onclick="closeModal('modal-add-user');alert('用户已创建')">创建</button><button class="btn btn-default" onclick="closeModal('modal-add-user')">取消</button></div>
+  </div>
+</div>
+
+<!-- KYC证件查看 -->
+<div class="modal-overlay" id="modal-kyc-detail">
+  <div class="modal" style="width:480px">
+    <div class="modal-header"><span class="modal-title">查看实名证件</span><span class="modal-close" onclick="closeModal('modal-kyc-detail')">×</span></div>
+    <div class="modal-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div style="background:#f5f5f5;border-radius:8px;height:140px;display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:13px;flex-direction:column;gap:8px"><span style="font-size:30px">🪪</span>证件正面</div>
+        <div style="background:#f5f5f5;border-radius:8px;height:140px;display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:13px;flex-direction:column;gap:8px"><span style="font-size:30px">🪪</span>证件反面</div>
+      </div>
+      <div style="margin-top:14px;padding:12px;background:#fafafa;border-radius:6px;font-size:13px;line-height:1.8;">
+        <div><strong>姓名：</strong>王小明</div>
+        <div><strong>证件类型：</strong>居民身份证</div>
+        <div><strong>证件号：</strong>310***********1234</div>
+        <div><strong>有效期：</strong>2030-01-01</div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-success" onclick="closeModal('modal-kyc-detail');confirmAction('确认通过实名？')">通过</button><button class="btn btn-danger" onclick="closeModal('modal-kyc-detail');openModal('modal-kyc-reject')">拒绝</button><button class="btn btn-default" onclick="closeModal('modal-kyc-detail')">关闭</button></div>
+  </div>
+</div>
+
+<script>
+// ==================== 页面切换 ====================
+const breadcrumbs = {
+  dashboard: '主控台', users: '用户管理', kyc: '实名审核',
+  vip: 'VIP管理', apikeys: 'API Key 管理', strategies: '策略管理',
+  orders: '交易记录', recharge: '充值记录', withdraw: '提现管理',
+  notice: '公告管理', faq: 'FAQ 管理', sysconfig: '系统配置',
+  admins: '管理员账号', logs: '操作日志'
+};
+function showPage(name, menuEl) {
+  document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('page-' + name);
+  if (el) el.classList.add('active');
+  document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+  if (menuEl) menuEl.classList.add('active');
+  else {
+    document.querySelectorAll('.menu-item').forEach(m => {
+      if (m.getAttribute('onclick') && m.getAttribute('onclick').includes("'" + name + "'")) m.classList.add('active');
+    });
+  }
+  document.getElementById('breadcrumb-title').textContent = breadcrumbs[name] || name;
+}
+
+// ==================== 弹窗 ====================
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('show'); });
+});
+
+// ==================== 确认操作 ====================
+function confirmAction(msg) {
+  if (confirm(msg)) { alert('操作成功'); }
+}
+
+// ==================== API Key 开关 ====================
+function toggleApiKey(checkbox) {
+  const enabled = checkbox.checked;
+  const row = checkbox.closest('tr');
+  const badge = row.querySelector('.badge');
+  if (badge) {
+    badge.className = 'badge ' + (enabled ? 'badge-success' : 'badge-default');
+    badge.textContent = enabled ? '启用' : '禁用';
+    badge.insertAdjacentHTML('afterbegin', '<span style="content:\'\';width:6px;height:6px;border-radius:50%;background:' + (enabled ? '#52c41a' : '#ccc') + ';display:inline-block;margin-right:4px;"></span>');
+  }
+}
+
+// ==================== 配置保存 ====================
+function saveConfig() { alert('✅ 配置已保存！\n\n注意：域名变更需同步更新 config/index.js 和微信小程序白名单。'); }
+
+// ==================== 图表 ====================
+const weekLabels = ['03-17','03-18','03-19','03-20','03-21','03-22','03-23'];
+const monthLabels = Array.from({length:30},(_,i)=>{const d=new Date('2026-03-23');d.setDate(d.getDate()-29+i);return (d.getMonth()+1)+'-'+d.getDate()});
+const weekUsers  = [320,480,390,520,610,580,720];
+const monthUsers = Array.from({length:30},()=>Math.floor(Math.random()*400+200));
+const weekRecharge  = [15000,22000,18000,31000,28000,25000,34000];
+const monthRecharge = Array.from({length:30},()=>Math.floor(Math.random()*25000+8000));
+
+let mainChart;
+function initChart(labels, usersData, rechargeData) {
+  const ctx = document.getElementById('mainChart');
+  if (!ctx) return;
+  if (mainChart) mainChart.destroy();
+  mainChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: '新增用户', data: usersData, borderColor: '#1890ff', backgroundColor: 'rgba(24,144,255,.12)', tension: .4, fill: true, pointRadius: 3, pointHoverRadius: 5 },
+        { label: '充值金额(百元)', data: rechargeData.map(v=>Math.round(v/100)), borderColor: '#52c41a', backgroundColor: 'rgba(82,196,26,.08)', tension: .4, fill: true, pointRadius: 3, pointHoverRadius: 5, yAxisID: 'y1' }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'top', labels: { font: { size: 12 } } } },
+      scales: {
+        x: { grid: { color: 'rgba(0,0,0,.04)' }, ticks: { font: { size: 11 } } },
+        y: { grid: { color: 'rgba(0,0,0,.04)' }, ticks: { font: { size: 11 } } },
+        y1: { position: 'right', grid: { display: false }, ticks: { font: { size: 11 } } }
+      }
+    }
+  });
+}
+
+function switchChartTab(el, range) {
+  document.querySelectorAll('.chart-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  if (range === 'week') initChart(weekLabels, weekUsers, weekRecharge);
+  else initChart(monthLabels, monthUsers, monthRecharge);
+}
+
+// 页面加载后初始化图表
+window.addEventListener('load', () => { setTimeout(() => initChart(weekLabels, weekUsers, weekRecharge), 100); });
+
+// ==================== 全屏 ====================
+function toggleFullscreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+  else document.exitFullscreen();
+}
+</script>
+</body>
+</html>
