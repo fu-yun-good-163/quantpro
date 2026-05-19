@@ -65,6 +65,42 @@ public class StrategyController {
     /** 持仓与下单。 */
     private final ExchangeService exchangeService;
 
+    @GetMapping("/public/strategy/list")
+    @Transactional(readOnly = true)
+    public ApiResponse<Map<String, Object>> publicListStrategies(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int pageSize,
+            @RequestParam(required = false) String category) {
+        int p = Math.max(1, page);
+        int ps = Math.min(100, Math.max(1, pageSize));
+        Page<Strategy> result = (category == null || category.trim().isEmpty())
+                ? strategyRepository.findByActiveTrue(PageRequest.of(p - 1, ps))
+                : strategyRepository.findByActiveTrueAndCategory(category, PageRequest.of(p - 1, ps));
+        long total = (category == null || category.trim().isEmpty())
+                ? strategyRepository.countByActiveTrue()
+                : strategyRepository.countByActiveTrueAndCategory(category);
+        List<Map<String, Object>> list = new ArrayList<>();
+        for (Strategy s : result.getContent()) {
+            list.add(strategyToDict(s));
+        }
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("list", list);
+        data.put("total", total);
+        data.put("page", p);
+        data.put("pageSize", ps);
+        return ApiResponse.ok(data);
+    }
+
+    @GetMapping("/public/strategy/detail/{id}")
+    @Transactional(readOnly = true)
+    public ApiResponse<Map<String, Object>> publicDetail(@org.springframework.web.bind.annotation.PathVariable String id) {
+        Strategy s = strategyRepository.findByStrategyIdAndActiveTrue(id).orElse(null);
+        if (s == null) {
+            return ApiResponse.fail(3001, "策略不存在");
+        }
+        return ApiResponse.ok(strategyToDict(s));
+    }
+
     @GetMapping("/strategies/list")
     @Transactional(readOnly = true)
     public ApiResponse<Map<String, Object>> listStrategies(

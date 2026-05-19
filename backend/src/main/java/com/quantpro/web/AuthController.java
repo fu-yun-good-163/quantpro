@@ -141,7 +141,7 @@ public class AuthController {
         m.put("email", user.getEmail());
         m.put("avatar", user.getAvatar());
         m.put("isVip", user.isVip());
-        m.put("isAuth", user.isAuth());
+        m.put("authStatus", user.getAuthStatus());
         m.put("expireDate", user.getVipExpireDate());
         return m;
     }

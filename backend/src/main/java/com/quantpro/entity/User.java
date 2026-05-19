@@ -42,9 +42,25 @@ public class User {
     @Column(name = "is_vip", nullable = false)
     private boolean vip;
 
-    /** 是否已完成 KYC 实名认证。 */
+    /** 实名认证状态：0=未提交，1=待审核，2=已通过，3=已拒绝。 */
     @Column(name = "is_auth", nullable = false)
-    private boolean auth;
+    private int authStatus;
+
+    /** 真实姓名。 */
+    @Column(name = "real_name", length = 64)
+    private String realName = "";
+
+    /** 身份证号码。 */
+    @Column(name = "id_card", length = 32)
+    private String idCard = "";
+
+    /** 认证拒绝原因。 */
+    @Column(name = "auth_reject_reason", length = 256)
+    private String authRejectReason = "";
+
+    /** 认证提交时间。 */
+    @Column(name = "auth_submitted_at")
+    private Instant authSubmittedAt;
 
     /** 账号是否可用；{@code false} 表示封禁。 */
     @Column(name = "is_active", nullable = false)

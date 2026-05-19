@@ -39,18 +39,18 @@ public class Strategy {
 
     /** 展示用总收益率（%）。 */
     @Column(name = "profit_rate")
-    private Double profitRate = 0.0;
+    private Float profitRate = 0.0f;
 
     /** 展示用最大回撤（%）。 */
     @Column(name = "max_drawdown")
-    private Double maxDrawdown = 0.0;
+    private Float maxDrawdown = 0.0f;
 
     /** 跟随人数统计。 */
     private Integer followers = 0;
 
     /** 月均收益率（%）等展示字段。 */
     @Column(name = "monthly_return")
-    private Double monthlyReturn = 0.0;
+    private Float monthlyReturn = 0.0f;
 
     /** 风险等级：{@code low} / {@code medium} / {@code high}。 */
     @Column(name = "risk_level", length = 16)
@@ -67,11 +67,19 @@ public class Strategy {
 
     /** 最低跟单金额（美元等，业务约定）。 */
     @Column(name = "min_amount")
-    private Double minAmount = 100.0;
+    private Float minAmount = 100.0f;
 
-    /** 是否上架展示。 */
+    /** 审核状态：pending 审核中 / active 已上架 / inactive 已下架 / rejected 已拒绝。 */
+    @Column(name = "status", length = 16, nullable = false)
+    private String status = "pending";
+
+    /** 策略方：系统策略 / 用户提交等。 */
+    @Column(name = "provider", length = 64)
+    private String provider = "系统策略";
+
+    /** 是否上架展示（兼容旧字段）。 */
     @Column(name = "is_active", nullable = false)
-    private boolean active = true;
+    private boolean active = false;
 
     /** 创建时间。 */
     @Column(name = "created_at")

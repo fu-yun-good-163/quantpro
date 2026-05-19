@@ -3,6 +3,7 @@ package com.quantpro.repo;
 import com.quantpro.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -18,4 +19,7 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 
     /** 按邀请码查找邀请人（注册校验）。 */
     Optional<User> findByInviteCode(String inviteCode);
+
+    /** 按认证状态查找用户。 */
+    List<User> findByAuthStatus(int authStatus);
 }

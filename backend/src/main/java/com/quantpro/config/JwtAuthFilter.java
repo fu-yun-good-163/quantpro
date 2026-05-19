@@ -42,6 +42,12 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             HttpServletResponse response,
             FilterChain filterChain) throws ServletException, IOException {
 
+        // 浏览器跨域预检必须放行，否则 H5 端会表现为「网络异常」
+        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         String path = request.getServletPath();
 
         if (isPublic(path)) {
@@ -51,18 +57,18 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         String auth = request.getHeader("Authorization");
         if (auth == null || !auth.startsWith("Bearer ")) {
-            writeUnauthorized(response, "token 无效或已过期");
+            writeUnauthorized(request, response, "token 无效或已过期");
             return;
         }
         String token = auth.substring(7).trim();
         String uid = jwtService.parseSubject(token);
         if (uid == null) {
-            writeUnauthorized(response, "token 无效或已过期");
+            writeUnauthorized(request, response, "token 无效或已过期");
             return;
         }
         User user = userRepository.findByUidAndActiveTrue(uid).orElse(null);
         if (user == null) {
-            writeUnauthorized(response, "用户不存在");
+            writeUnauthorized(request, response, "用户不存在");
             return;
         }
         request.setAttribute(CurrentUserArgumentResolver.ATTR, user);
@@ -74,14 +80,31 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         if ("/".equals(path) || "/health".equals(path)) {
             return true;
         }
-        return path.startsWith("/auth/");
+        if (path.startsWith("/auth/")) {
+            return true;
+        }
+        // 用户端公告列表无需登录
+        return "/notices".equals(path);
     }
 
-    /** 返回 HTTP 401 与统一 JSON 结构。 */
-    private void writeUnauthorized(HttpServletResponse response, String message) throws IOException {
+    /** 返回 HTTP 401 与统一 JSON 结构（附带 CORS 头，避免浏览器吞掉响应）。 */
+    private void writeUnauthorized(HttpServletRequest request, HttpServletResponse response, String message)
+            throws IOException {
+        applyCorsHeaders(request, response);
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         objectMapper.writeValue(response.getWriter(), ApiResponse.fail(401, message));
+    }
+
+    /** 跨域场景下为错误响应补上 Origin，否则前端只能看到网络失败。 */
+    private static void applyCorsHeaders(HttpServletRequest request, HttpServletResponse response) {
+        String origin = request.getHeader("Origin");
+        if (origin == null || origin.isEmpty()) {
+            return;
+        }
+        response.setHeader("Access-Control-Allow-Origin", origin);
+        response.setHeader("Access-Control-Allow-Credentials", "true");
+        response.setHeader("Vary", "Origin");
     }
 }

@@ -167,6 +167,62 @@ public class AssetController {
         return ApiResponse.ok(data);
     }
 
+    @GetMapping("/chart")
+    @Transactional(readOnly = true)
+    public ApiResponse<Map<String, Object>> chart(
+            @CurrentUser User user,
+            @RequestParam(defaultValue = "6m") String period) {
+        Map<String, Object> data = new LinkedHashMap<>();
+        Map<String, List<Map<String, Object>>> chartData = new LinkedHashMap<>();
+
+        List<Map<String, Object>> sixMonth = new ArrayList<>();
+        sixMonth.add(createChartPoint("1月", 18500));
+        sixMonth.add(createChartPoint("2月", 19200));
+        sixMonth.add(createChartPoint("3月", 21000));
+        sixMonth.add(createChartPoint("4月", 23100));
+        sixMonth.add(createChartPoint("5月", 26300));
+        sixMonth.add(createChartPoint("6月", 28640));
+        chartData.put("6m", sixMonth);
+
+        List<Map<String, Object>> oneYear = new ArrayList<>();
+        oneYear.add(createChartPoint("7月", 15000));
+        oneYear.add(createChartPoint("8月", 15800));
+        oneYear.add(createChartPoint("9月", 16200));
+        oneYear.add(createChartPoint("10月", 15900));
+        oneYear.add(createChartPoint("11月", 17500));
+        oneYear.add(createChartPoint("12月", 18800));
+        oneYear.add(createChartPoint("1月", 18500));
+        oneYear.add(createChartPoint("2月", 19800));
+        oneYear.add(createChartPoint("3月", 21000));
+        oneYear.add(createChartPoint("4月", 23100));
+        oneYear.add(createChartPoint("5月", 26300));
+        oneYear.add(createChartPoint("6月", 28640));
+        chartData.put("1y", oneYear);
+
+        List<Map<String, Object>> all = new ArrayList<>();
+        all.add(createChartPoint("24/1", 10000));
+        all.add(createChartPoint("24/3", 11200));
+        all.add(createChartPoint("24/5", 12800));
+        all.add(createChartPoint("24/7", 13500));
+        all.add(createChartPoint("24/9", 14900));
+        all.add(createChartPoint("24/11", 16000));
+        all.add(createChartPoint("25/1", 17200));
+        all.add(createChartPoint("25/3", 19500));
+        all.add(createChartPoint("25/5", 22000));
+        all.add(createChartPoint("25/6", 28640));
+        chartData.put("all", all);
+
+        data.put("chartData", chartData);
+        return ApiResponse.ok(data);
+    }
+
+    private Map<String, Object> createChartPoint(String label, int value) {
+        Map<String, Object> point = new LinkedHashMap<>();
+        point.put("label", label);
+        point.put("value", value);
+        return point;
+    }
+
     private static String formatDuration(Integer seconds) {
         if (seconds == null || seconds == 0) {
             return "0天";
